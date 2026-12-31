@@ -19,6 +19,7 @@
     "@fontsource-variable/anek-tamil": "^5.3.1",
     "@fontsource/noto-sans": "^5.3.1",
     "@fontsource/noto-sans-tamil": "^5.3.1",
+    "@sparticuz/chromium": "158.0.1",
     "better-auth": "^1.7.32",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",

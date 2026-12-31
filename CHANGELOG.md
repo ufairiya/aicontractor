@@ -1,5 +1,141 @@
 # Changelog
 
+## 2026-12-31: deploy to Vercel
+
+Line numbers in "original" are from commit `e7f6f84`. In the diffs, `-` is deleted code, `+` is added code, and
+`@@ -N` is the original line number.
+
+### .vercelignore (new file)
+
+```
+# The CLI uploads the working folder, so local data and tools are listed here.
+/.pgdata
+/.next
+/node_modules
+/test-results
+/.code-review-graph
+/.claude
+.env*
+!.env.example
+```
+
+### vercel.json (new file)
+
+```json
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"]
+}
+```
+
+### src/server/pdf/render.ts
+
+Original lines 30-33 replaced. Uses a bundled Chromium on Vercel. Requests that arrive together now share one browser launch.
+
+````diff
+@@ -30,4 +30,24 @@ const store = globalThis as unknown as { browser?: Promise<Browser>; fontCss?: P
+-async function getBrowser() {
+-  const current = await store.browser?.catch(() => undefined);
+-  if (current?.isConnected()) return current;
+-  store.browser = chromium.launch();
++async function launch() {
++  if (!process.env.VERCEL) return chromium.launch();
++  // Vercel has no browser installed. This package carries one and unpacks it to /tmp.
++  const { default: bundled } = await import("@sparticuz/chromium");
++  bundled.setGraphicsMode = false;
++  return chromium.launch({
++    executablePath: await bundled.executablePath(),
++    // Only what a small server needs. The package's own list also turns off web security.
++    args: ["--no-zygote", "--in-process-gpu", "--disable-webgl", "--font-render-hinting=none"],
++  });
++}
++
++function getBrowser() {
++  // Set before any await, so requests that arrive together share one launch.
++  store.browser ??= launch().then(
++    (browser) => {
++      browser.once("disconnected", () => (store.browser = undefined));
++      return browser;
++    },
++    (error) => {
++      store.browser = undefined;
++      throw error;
++    },
++  );
+````
+
+### src/db/index.ts
+
+Original line 9 replaced. A dropped idle connection no longer stops the server.
+
+````diff
+@@ -9 +9,8 @@ const store = globalThis as unknown as { pool?: Pool };
+-const pool = (store.pool ??= new Pool({ connectionString: env.DATABASE_URL }));
++const pool = (store.pool ??= createPool());
++
++function createPool() {
++  const pool = new Pool({ connectionString: env.DATABASE_URL });
++  // A hosted database closes idle connections. Without a listener that would stop the whole process.
++  pool.on("error", (error) => console.warn("Idle database connection closed:", error.message));
++  return pool;
++}
+````
+
+### next.config.ts
+
+Original line 7 replaced. Ships the Chromium files with the two PDF routes.
+
+````diff
+@@ -7 +7,5 @@ const nextConfig: NextConfig = {
+-  outputFileTracingIncludes: { "/**": ["./node_modules/@fontsource/noto-sans*/files/*-{400,700}-normal.woff2"] },
++  outputFileTracingIncludes: {
++    "/**": ["./node_modules/@fontsource/noto-sans*/files/*-{400,700}-normal.woff2"],
++    "/app/quotations/*/pdf": ["./node_modules/@sparticuz/chromium/bin/*"],
++    "/s/*": ["./node_modules/@sparticuz/chromium/bin/*"],
++  },
+````
+
+### package.json
+
+Added after original line 21.
+
+````diff
+@@ -21,0 +22 @@
++    "@sparticuz/chromium": "158.0.1",
+````
+
+### README.md
+
+Added before original line 42.
+
+````diff
+@@ -41,0 +42,10 @@ Needs Node 22+ and the PostgreSQL programs (`initdb`, `pg_ctl`). No root and no
++## Live site
++
++https://aicontractor.vercel.app, on Vercel with a Neon database, both in Singapore. Every push to `main` goes live.
++
++- Settings (`DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`) are on Vercel, for production only.
++- Pushing does not change the database. When there is a new migration, run it before you push:
++  `DATABASE_URL=<DATABASE_URL_UNPOOLED from Vercel> npm run db:migrate`
++- `vercel link` and `vercel env pull` write to `.env.local`. Pull to another file, or local work may use the live database.
++- PDFs use `@sparticuz/chromium` on Vercel and Playwright's Chromium everywhere else.
++
+````
+
+### tasks/todo.md
+
+Original line 129 changed.
+
+````diff
+@@ -129 +129 @@ Needed before real use:
+-- Hosting decision
++- Hosting: done 2026-12-31, Vercel and Neon (Singapore). See `README.md`.
+````
+
+### Generated files (listed by name only)
+
+- `package-lock.json` (npm)
+
 ## 2026-12-25: phase 1, enquiry to quotation
 
 The project started from create-next-app 16.5.3. Files not marked otherwise are new.

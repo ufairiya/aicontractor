@@ -39,6 +39,16 @@ Needs Node 22+ and the PostgreSQL programs (`initdb`, `pg_ctl`). No root and no 
 | `src/server/pdf/` | Quotation layout and PDF |
 | `src/db/schema.ts` | Tables |
 
+## Live site
+
+https://aicontractor.vercel.app, on Vercel with a Neon database, both in Singapore. Every push to `main` goes live.
+
+- Settings (`DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`) are on Vercel, for production only.
+- Pushing does not change the database. When there is a new migration, run it before you push:
+  `DATABASE_URL=<DATABASE_URL_UNPOOLED from Vercel> npm run db:migrate`
+- `vercel link` and `vercel env pull` write to `.env.local`. Pull to another file, or local work may use the live database.
+- PDFs use `@sparticuz/chromium` on Vercel and Playwright's Chromium everywhere else.
+
 ## Before real use
 
 - Replace the sample rates. They are not market rates.

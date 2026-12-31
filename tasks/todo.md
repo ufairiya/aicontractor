@@ -126,4 +126,4 @@ Notes:
 Needed before real use:
 - Real default rates and a Tamil wording check by a working contractor
 - Email service for password reset and email confirmation
-- Hosting decision
+- Hosting: done 2026-12-31, Vercel and Neon (Singapore). See `README.md`.

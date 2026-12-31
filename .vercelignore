@@ -1,0 +1,9 @@
+# The CLI uploads the working folder, so local data and tools are listed here.
+/.pgdata
+/.next
+/node_modules
+/test-results
+/.code-review-graph
+/.claude
+.env*
+!.env.example

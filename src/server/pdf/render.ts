@@ -27,10 +27,30 @@ async function loadFontCss() {
 // One browser is kept open and reused. It is started again if it has gone away.
 const store = globalThis as unknown as { browser?: Promise<Browser>; fontCss?: Promise<string> };
 
-async function getBrowser() {
-  const current = await store.browser?.catch(() => undefined);
-  if (current?.isConnected()) return current;
-  store.browser = chromium.launch();
+async function launch() {
+  if (!process.env.VERCEL) return chromium.launch();
+  // Vercel has no browser installed. This package carries one and unpacks it to /tmp.
+  const { default: bundled } = await import("@sparticuz/chromium");
+  bundled.setGraphicsMode = false;
+  return chromium.launch({
+    executablePath: await bundled.executablePath(),
+    // Only what a small server needs. The package's own list also turns off web security.
+    args: ["--no-zygote", "--in-process-gpu", "--disable-webgl", "--font-render-hinting=none"],
+  });
+}
+
+function getBrowser() {
+  // Set before any await, so requests that arrive together share one launch.
+  store.browser ??= launch().then(
+    (browser) => {
+      browser.once("disconnected", () => (store.browser = undefined));
+      return browser;
+    },
+    (error) => {
+      store.browser = undefined;
+      throw error;
+    },
+  );
   return store.browser;
 }
 

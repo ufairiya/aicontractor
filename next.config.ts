@@ -4,7 +4,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The PDF code reads these at run time, so they must ship with the server build.
-  outputFileTracingIncludes: { "/**": ["./node_modules/@fontsource/noto-sans*/files/*-{400,700}-normal.woff2"] },
+  outputFileTracingIncludes: {
+    "/**": ["./node_modules/@fontsource/noto-sans*/files/*-{400,700}-normal.woff2"],
+    "/app/quotations/*/pdf": ["./node_modules/@sparticuz/chromium/bin/*"],
+    "/s/*": ["./node_modules/@sparticuz/chromium/bin/*"],
+  },
   headers: async () => [
     {
       source: "/:path*",
