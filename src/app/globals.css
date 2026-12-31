@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@import "@fontsource-variable/anek-tamil/standard.css";
+
+/* Colours come from a Tamil Nadu site: wet cement, blue tarpaulin, and the yellow of a
+   measuring tape. The yellow is used only on the tape. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-cement: #e6eaeb;
+  --color-cement-deep: #d3dadc;
+  --color-line: #a9b5b9;
+  --color-ink: #16262e;
+  --color-muted: #4b5d65;
+  --color-tarp: #0b4f9e;
+  --color-tarp-deep: #083c79;
+  --color-tarp-pale: #dce8f5;
+  --color-tape: #ffc91f;
+  --color-stop: #a8261c;
+  --font-sans: "Anek Tamil Variable", "Noto Sans Tamil", sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-cement);
+    color: var(--color-ink);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  h1,
+  h2 {
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-tarp);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .btn-main,
+  .btn-plain {
+    @apply inline-flex min-h-12 items-center justify-center rounded-md px-5 py-2 text-center font-semibold;
+  }
+  .btn-main {
+    @apply bg-tarp text-white hover:bg-tarp-deep disabled:opacity-60;
+  }
+  .btn-plain {
+    @apply border-2 border-tarp bg-white text-tarp hover:bg-tarp-pale disabled:opacity-60;
+  }
+  .link {
+    @apply font-semibold text-tarp underline underline-offset-4 hover:text-tarp-deep;
+  }
+  .field {
+    @apply block min-h-12 w-full rounded-md border border-line bg-white px-3 py-2;
+  }
+  .label {
+    @apply mb-1 block font-medium;
+  }
+  .panel {
+    @apply rounded-lg bg-white p-4 sm:p-6;
+  }
+}
+
+/* The measuring tape. 10px of tape is one 50 sq.ft step. */
+.tape {
+  overflow-x: scroll;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background: var(--color-tape);
+  cursor: grab;
+}
+.tape::-webkit-scrollbar {
+  display: none;
+}
+.tape-marks {
+  position: relative;
+  height: 100%;
+  background-image:
+    /* The tape starts at 100 sq.ft, so the 500 mark is 80px in. */
+    repeating-linear-gradient(90deg, transparent 0 80px, var(--color-ink) 80px 82px, transparent 82px 100px),
+    repeating-linear-gradient(90deg, var(--color-ink) 0 1px, transparent 1px 10px);
+  background-size:
+    100% 28px,
+    100% 14px;
+  background-repeat: no-repeat;
+}
