@@ -83,15 +83,20 @@ Original line 9 replaced. A dropped idle connection no longer stops the server.
 
 ### next.config.ts
 
-Original line 7 replaced. Ships the Chromium files with the two PDF routes.
+Lines added after original line 2, and original line 7 replaced. Ships the Chromium files and Playwright's `browsers.json` with the two
+PDF routes. The first deployment lacked `browsers.json`, so both routes returned 500.
 
 ````diff
-@@ -7 +7,5 @@ const nextConfig: NextConfig = {
+@@ -2,0 +3,3 @@ import type { NextConfig } from "next";
++// Read at run time, so the build cannot find them by itself.
++const pdfFiles = ["./node_modules/@sparticuz/chromium/bin/*", "./node_modules/playwright-core/browsers.json"];
++
+@@ -7 +10,5 @@ const nextConfig: NextConfig = {
 -  outputFileTracingIncludes: { "/**": ["./node_modules/@fontsource/noto-sans*/files/*-{400,700}-normal.woff2"] },
 +  outputFileTracingIncludes: {
 +    "/**": ["./node_modules/@fontsource/noto-sans*/files/*-{400,700}-normal.woff2"],
-+    "/app/quotations/*/pdf": ["./node_modules/@sparticuz/chromium/bin/*"],
-+    "/s/*": ["./node_modules/@sparticuz/chromium/bin/*"],
++    "/app/quotations/*/pdf": pdfFiles,
++    "/s/*": pdfFiles,
 +  },
 ````
 
